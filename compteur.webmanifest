@@ -1,0 +1,10 @@
+{
+  "name": "Compteur Harlequin",
+  "short_name": "Compteur",
+  "start_url": "compteur.html",
+  "scope": "compteur.html",
+  "display": "standalone",
+  "background_color": "#090b13",
+  "theme_color": "#090b13",
+  "icons": [{ "src": "profil.png", "sizes": "1080x1080", "type": "image/png", "purpose": "any maskable" }]
+}

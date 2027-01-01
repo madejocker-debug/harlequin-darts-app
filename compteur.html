@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#090b13">
+<title>Compteur Harlequin</title>
+<link rel="manifest" href="compteur.webmanifest">
+<link rel="icon" href="profil.png">
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: #090b13; color: #eef1fb; font: 18px/1.5 Roboto, 'Segoe UI', system-ui, sans-serif; }
+main { max-width: 480px; margin: auto; padding: 32px 20px; }
+h1, .total, button { font-family: 'Roboto Condensed', Bahnschrift, 'Arial Narrow', sans-serif; font-style: italic; font-weight: 800; }
+h1 { font-size: 26px; margin: 0; }
+.total { font-size: 128px; line-height: 1.1; margin: 20px 0 0; }
+.note { color: #aab4d2; margin: 0 0 24px; }
+.erreur { color: #ff8fa1; min-height: 1.5em; }
+table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+td { padding: 10px 0; border-bottom: 1px solid #2c3550; }
+td:last-child { text-align: right; font-weight: 700; }
+label { display: block; margin: 24px 0 8px; }
+input { width: 100%; font: 22px monospace; text-transform: uppercase; padding: 14px; background: #121623; color: #eef1fb; border: 2px solid #59668c; }
+button { width: 100%; margin-top: 16px; padding: 14px; font-size: 22px; background: #17d8c5; color: #08090f; border: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Téléchargements Harlequin Darts</h1>
+  <form id="entree" hidden>
+    <label for="code">Code d'accès</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+    <button>Afficher le compteur</button>
+  </form>
+  <section id="vue" hidden>
+    <p class="total" id="total"></p>
+    <p class="note" id="jour"></p>
+    <button id="maj" type="button">Actualiser</button>
+    <table><tbody id="jours"></tbody></table>
+  </section>
+  <p class="erreur" id="erreur" role="status"></p>
+</main>
+<script>
+// Lecture du compteur, réservée à qui connaît le code (server/telechargements.sql). Le code reste sur ce téléphone après la première saisie.
+const $ = (id) => document.getElementById(id), CLE = 'harlequin.compteur';
+const memo = (v) => { try { if (v === undefined) return localStorage.getItem(CLE); v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch (e) { return null; } };
+let code = memo();
+const montrer = (ok) => { $('vue').hidden = !ok; $('entree').hidden = ok; };
+async function lire() {
+  if (!code) return montrer(false);
+  $('erreur').textContent = '';
+  try {
+    const r = await fetch('https://fnztiyczbxlvneymmjmz.supabase.co/rest/v1/rpc/voir_telechargements', {
+      method: 'POST', body: JSON.stringify({ code }), cache: 'no-store',
+      headers: { apikey: 'sb_publishable_7MG5J512xa_BUQ-y676uRw_v4XDZDLY', 'Content-Type': 'application/json' },
+    });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();   // null : code refusé
+    if (!d) { code = null; memo(''); montrer(false); $('erreur').textContent = 'Code incorrect.'; return; }
+    memo(code); montrer(true);
+    $('total').textContent = d.total;
+    $('jour').textContent = `dont ${d.aujourdhui} aujourd'hui. Mis à jour à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
+    $('jours').replaceChildren(...d.jours.map((j) => {
+      const tr = document.createElement('tr');
+      tr.insertCell().textContent = new Date(j.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      tr.insertCell().textContent = j.nombre;
+      return tr;
+    }));
+  } catch (e) { montrer(!!$('total').textContent); $('erreur').textContent = 'Compteur injoignable. Vérifie ta connexion et réessaie.'; }
+}
+$('entree').onsubmit = (e) => { e.preventDefault(); code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); lire(); };
+$('maj').onclick = lire;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lire(); });
+lire();
+</script>
+</body>
+</html>

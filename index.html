@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harlequin Darts : télécharger l'application</title>
+<meta name="description" content="L'appli fléchettes pour Granboard 3s, sur Android. 501, Cricket, tournois et entraînement.">
+<meta property="og:title" content="Harlequin Darts">
+<meta property="og:description" content="L'appli fléchettes pour Granboard 3s, sur Android.">
+<meta property="og:image" content="https://madejocker-debug.github.io/harlequin-darts-app/couverture.png">
+<link rel="icon" href="profil.png">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #090b13; color: #eef1fb; font: 18px/1.55 'Segoe UI', Roboto, system-ui, sans-serif; }
+main { max-width: 800px; margin: auto; padding: 24px 20px 60px; }
+h1, h2, .bouton { font-family: 'Roboto Condensed', Bahnschrift, 'Arial Narrow', sans-serif; font-style: italic; font-weight: 800; }
+h1 { font-size: clamp(42px, 11vw, 80px); line-height: 1; margin: 24px 0 12px; text-transform: uppercase; }
+h1 b { color: #ff2b4e; }
+h2 { font-size: 30px; line-height: 1.15; margin: 44px 0 10px; }
+img { width: 100%; height: auto; display: block; border: 3px solid #ff2b4e; margin-top: 32px; }
+.bouton { display: inline-block; background: #ff2b4e; color: #08090f; text-decoration: none; font-size: 26px; padding: 14px 28px; margin: 18px 0 8px; }
+.bouton:hover, .bouton:focus-visible { background: #ff5a75; }
+.note { color: #aab4d2; font-size: 16px; }
+code { overflow-wrap: anywhere; color: #ffc93c; font-size: 15px; }
+a { color: #17d8c5; }
+li { margin: 6px 0; }
+.avis { border: 3px solid #17d8c5; padding: 14px 18px; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="avis" id="avis" role="status" hidden></p>
+  <h1>Harlequin <b>Darts</b></h1>
+  <p>L'appli fléchettes pour Granboard 3s : 501, Cricket, tournois et entraînement. Seul contre l'ordinateur ou de 2 à 8 entre amis.</p>
+  <a class="bouton" href="harlequin-darts.apk" download>Télécharger pour Android</a>
+  <p class="note">Version 2.8.3, 29 Mo. Android 8 ou plus récent, avec Bluetooth.<br>Chaque adresse est comptée une seule fois, grâce à une empreinte de l'adresse IP. L'empreinte est effacée après 12 mois, et il n'y a pas de cookie. <a href="donnees.html">En savoir plus</a>.</p>
+  <img src="jeu.png" width="1600" height="900" alt="Partie de 501 à quatre joueurs dans Harlequin Darts">
+
+  <h2>Installer</h2>
+  <ol>
+    <li>Télécharge le fichier, puis ouvre-le.</li>
+    <li>Android demande d'autoriser l'installation depuis ton navigateur : accepte, puis retire cette autorisation une fois l'application installée.</li>
+    <li>Au premier lancement, autorise « Appareils à proximité » et réveille ta cible avec son bouton.</li>
+  </ol>
+  <p>Si Android demande quelle application utiliser pour l'accueil, garde ton lanceur habituel.</p>
+
+  <h2>Bon à savoir</h2>
+  <ul>
+    <li><b>Le jeu en ligne est en cours de réalisation.</b> Les parties se jouent pour l'instant sur la même cible.</li>
+    <li>Le comptage par caméra est expérimental.</li>
+    <li>La caméra et le compte sont facultatifs. <a href="#confidentialite">Ce que deviennent tes données</a>.</li>
+  </ul>
+
+  <h2>Vérifier le fichier</h2>
+  <p>Cette page est l'adresse officielle. Le fichier est signé, et Android refuse une mise à jour qui porterait une autre signature.</p>
+  <p class="note">SHA-256 du fichier :<br><code>ca9a52a0737c314b8b692af8b3484b72a8daed0e4de482960bb9f10f51cb1d1d</code></p>
+  <p class="note">SHA-256 du certificat :<br><code>1bcbfef78fbda07d46383b10bb249009b811034cbe0b2abc423b005e0a32e977</code></p>
+
+  <h2 id="confidentialite">Tes données</h2>
+  <p>Sans compte, tes joueurs, photos et parties restent sur ton appareil. Le compte est facultatif : il sert seulement à les retrouver sur tes autres appareils. Moins de 15 ans : demande d'abord l'accord d'un parent.</p>
+  <p>Responsable : Michael Varingot. Pour consulter, corriger ou supprimer tes données, écris à <a href="mailto:harlequindarts@gmail.com">harlequindarts@gmail.com</a>.</p>
+  <p><a href="donnees.html">Données personnelles, mentions légales et crédits</a></p>
+
+  <p class="note">Application indépendante, sans lien avec le fabricant de la Granboard. Une question ? <a href="https://www.facebook.com/profile.php?id=61598025131110">Page Facebook</a></p>
+</main>
+<script>
+// Retour du mail de confirmation d'un compte : on l'annonce, et on retire aussitôt les jetons de la barre d'adresse.
+const retour = new URLSearchParams(location.hash.slice(1));
+if (retour.has("access_token") || retour.has("error")) {
+  history.replaceState(null, "", location.pathname);
+  const avis = document.getElementById("avis");
+  avis.textContent = retour.has("error") ? "Ce lien n'est plus valable. Dans Harlequin, essaie de te connecter : ton adresse est peut-être déjà confirmée." : "Ton adresse est confirmée. Retourne dans Harlequin et connecte-toi.";
+  avis.hidden = false;
+}
+// Compteur : une fois par adresse, sans cookie (server/telechargements.sql). Un échec ne gêne pas le téléchargement.
+document.querySelector('.bouton').addEventListener('click', () => {
+  fetch('https://fnztiyczbxlvneymmjmz.supabase.co/rest/v1/rpc/compter_telechargement', {
+    method: 'POST', keepalive: true, body: '{}',
+    headers: { apikey: 'sb_publishable_7MG5J512xa_BUQ-y676uRw_v4XDZDLY', 'Content-Type': 'application/json' },
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>
